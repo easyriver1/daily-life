@@ -31,6 +31,16 @@ jobs:
           START_DATE: "2026-11-01"
         run: python3 .github/send.py
 
+      # 11:00 那次运行顺带检查有没有今天该发的长文通告。
+      # 放在这里而不是独立 cron：新加的定时任务常要等下一个调度周期才生效。
+      - name: 检查长文通告
+        if: github.event.schedule == '0 3 * * *'
+        env:
+          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          LF_URL: "https://easyriver1.github.io/daily-life/"
+        run: python3 .github/announce_due.py
+
       - name: 失败告警
         if: failure()
         env:
